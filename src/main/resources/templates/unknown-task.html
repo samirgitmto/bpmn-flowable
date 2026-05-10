@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Unknown Task</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 32px; }
+        .card { max-width: 900px; padding: 20px 22px; border: 1px solid #e5e7eb; border-radius: 12px; }
+        .muted { color: #6b7280; }
+        a { color: #111827; }
+        pre { background: #f9fafb; padding: 12px; border-radius: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Unknown task encountered</h2>
+    <p class="muted">Process instance: <span th:text="${processInstanceId}"></span></p>
+    <p>Task key: <b th:text="${taskKey}"></b></p>
+    <p>Task name: <b th:text="${taskName}"></b></p>
+
+    <h3>Variables</h3>
+    <pre th:text="${variables}"></pre>
+
+    <p><a th:href="@{'/app/task?processInstanceId=' + ${processInstanceId}}">Refresh</a></p>
+</div>
+</body>
+</html>
+

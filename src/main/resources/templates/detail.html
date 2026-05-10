@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Application Detail</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 32px; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 900px; }
+        .card { padding: 20px 22px; border: 1px solid #e5e7eb; border-radius: 12px; }
+        .muted { color: #6b7280; }
+        .kv { display: grid; grid-template-columns: 200px 1fr; gap: 10px; margin-top: 12px; }
+        .k { color: #374151; font-weight: 600; }
+        .v { color: #111827; }
+        select { padding: 10px 12px; border-radius: 10px; border: 1px solid #d1d5db; }
+        button { padding: 10px 14px; border-radius: 10px; border: 1px solid #111827; background: #111827; color: white; cursor: pointer; }
+        .row { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+        a { color: #111827; }
+        hr { border: 0; border-top: 1px solid #e5e7eb; margin: 16px 0; }
+    </style>
+</head>
+<body>
+<div class="grid">
+    <div class="card">
+        <h2>Application Detail</h2>
+        <p class="muted">Process instance: <span th:text="${processInstanceId}"></span></p>
+
+        <div class="kv">
+            <div class="k">Username</div>
+            <div class="v" th:text="${variables['username']}">-</div>
+
+            <div class="k">Email</div>
+            <div class="v" th:text="${variables['email']}">-</div>
+
+            <div class="k">DOB</div>
+            <div class="v" th:text="${variables['dob']}">-</div>
+
+            <div class="k">Department</div>
+            <div class="v" th:text="${variables['departmentName']}">-</div>
+
+            <div class="k">Income</div>
+            <div class="v" th:text="${variables['income']}">-</div>
+        </div>
+
+        <hr/>
+
+        <div class="row">
+            <label for="resetTo" style="font-weight:600;">Reset to step</label>
+            <select id="resetTo" name="resetTo" required>
+                <option value="" disabled selected>Loading…</option>
+            </select>
+            <button id="resetBtn" type="button">Reset</button>
+            <a th:href="@{'/app/task?processInstanceId=' + ${processInstanceId}}">Refresh</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Optional: Finish the process</h3>
+        <p class="muted">This completes the DETAIL task and ends the workflow.</p>
+
+        <form method="post" th:action="@{'/app/task/' + ${taskId} + '/complete'}">
+            <input type="hidden" name="processInstanceId" th:value="${processInstanceId}"/>
+            <button type="submit">Submit application</button>
+        </form>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const processInstanceId = /*[[${processInstanceId}]]*/ "";
+    const select = document.getElementById("resetTo");
+    const resetBtn = document.getElementById("resetBtn");
+
+    async function loadResettableTasks() {
+        const url = `/program/workflow/tasksForReset?processInstanceId=${encodeURIComponent(processInstanceId)}&programId=1`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        select.innerHTML = "";
+        const tasks = (json && json.data) ? json.data : [];
+
+        if (!tasks.length) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "No resettable steps";
+            select.appendChild(opt);
+            select.disabled = true;
+            resetBtn.disabled = true;
+            return;
+        }
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select step";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        select.appendChild(placeholder);
+
+        for (const t of tasks) {
+            // IMPORTANT: t.name comes from BPMN userTask@name
+            const opt = document.createElement("option");
+            opt.value = t.taskDefinitionKey;     // e.g. STEP1
+            opt.textContent = t.name;            // e.g. "Step 1: Name and Email"
+            select.appendChild(opt);
+        }
+    }
+
+    async function resetJourney() {
+        const taskDefinitionKey = select.value;
+        if (!taskDefinitionKey) return;
+
+        await fetch("/program/workflow/reset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                programId: 1,
+                processInstanceId,
+                taskDefinitionKey
+            })
+        });
+
+        window.location.href = `/app/task?processInstanceId=${encodeURIComponent(processInstanceId)}`;
+    }
+
+    loadResettableTasks();
+    resetBtn.addEventListener("click", resetJourney);
+</script>
+</body>
+</html>
+

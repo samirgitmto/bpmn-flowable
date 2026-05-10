@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://example.com/flowable-demo/user-application">
+
+  <process id="userApplication" name="User Application (4 steps)" isExecutable="true">
+    <startEvent id="start" />
+    <sequenceFlow id="flow_start_step1" sourceRef="start" targetRef="STEP1" />
+
+    <userTask id="STEP1" name="Step 1: Name and Email" flowable:formKey="step1" />
+    <sequenceFlow id="flow_step1_step2" sourceRef="STEP1" targetRef="STEP2" />
+
+    <userTask id="STEP2" name="Step 2: DOB" flowable:formKey="step2" />
+    <sequenceFlow id="flow_step2_step3" sourceRef="STEP2" targetRef="STEP3" />
+
+    <userTask id="STEP3" name="Step 3: Department" flowable:formKey="step3" />
+    <sequenceFlow id="flow_step3_step4" sourceRef="STEP3" targetRef="STEP4" />
+
+    <userTask id="STEP4" name="Step 4: Income" flowable:formKey="step4" />
+    <sequenceFlow id="flow_step4_detail" sourceRef="STEP4" targetRef="DETAIL" />
+
+    <userTask id="DETAIL" name="Application Detail" flowable:formKey="detail" />
+    <sequenceFlow id="flow_detail_end" sourceRef="DETAIL" targetRef="end" />
+
+    <endEvent id="end" />
+  </process>
+</definitions>
+

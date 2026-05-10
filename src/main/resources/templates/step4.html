@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${taskName}">Step 4</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 32px; }
+        .card { max-width: 720px; padding: 20px 22px; border: 1px solid #e5e7eb; border-radius: 12px; }
+        label { display: block; margin-top: 12px; font-weight: 600; }
+        input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d1d5db; margin-top: 6px; }
+        .row { display: flex; gap: 12px; margin-top: 16px; }
+        button { padding: 10px 14px; border-radius: 10px; border: 1px solid #111827; background: #111827; color: white; cursor: pointer; }
+        a { color: #111827; }
+        .muted { color: #6b7280; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2 th:text="${taskName}">Step 4: Income</h2>
+    <p class="muted">Process instance: <span th:text="${processInstanceId}"></span></p>
+
+    <form method="post" th:action="@{'/app/task/' + ${taskId} + '/complete'}">
+        <input type="hidden" name="processInstanceId" th:value="${processInstanceId}"/>
+
+        <label for="income">Income</label>
+        <input id="income" name="income" type="number" min="0" step="1" required
+               th:value="${variables['income']}"/>
+
+        <div class="row">
+            <button type="submit">Save and continue</button>
+            <a th:href="@{'/app/task?processInstanceId=' + ${processInstanceId}}" style="align-self:center;">Refresh</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
+
